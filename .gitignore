@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+# runtime artifacts written by the engine when not in --dry-run
+/STATE.md
+/loop-run-log.md
+*-state.md

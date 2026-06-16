@@ -1,0 +1,50 @@
+{
+  "name": "loop-runtime",
+  "version": "0.1.0",
+  "description": "An open execution engine for AI agent loops — budget circuit-breakers, maker/checker sub-agents, worktree isolation, and human gates. Runs the loops that loop-engineering teaches you to design.",
+  "type": "module",
+  "bin": {
+    "loop-runtime": "src/cli.ts",
+    "loop": "src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "registry.yaml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=23.6.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "cli": "node src/cli.ts",
+    "demo": "node src/cli.ts run daily-triage --level L2 --ticks 3 --dry-run"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "agents",
+    "agent-orchestration",
+    "llm",
+    "loop-engineering",
+    "claude",
+    "claude-code",
+    "automation",
+    "multi-agent",
+    "cost-governance"
+  ],
+  "license": "MIT",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OWNER/loop-runtime.git"
+  },
+  "homepage": "https://github.com/OWNER/loop-runtime#readme",
+  "bugs": {
+    "url": "https://github.com/OWNER/loop-runtime/issues"
+  }
+}
