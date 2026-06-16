@@ -38,13 +38,13 @@
     "cost-governance"
   ],
   "license": "MIT",
-  "author": "",
+  "author": "uninhibite-scholar",
   "repository": {
     "type": "git",
-    "url": "https://github.com/OWNER/loop-runtime.git"
+    "url": "https://github.com/uninhibite-scholar/loop-runtime.git"
   },
-  "homepage": "https://github.com/OWNER/loop-runtime#readme",
+  "homepage": "https://github.com/uninhibite-scholar/loop-runtime#readme",
   "bugs": {
-    "url": "https://github.com/OWNER/loop-runtime/issues"
+    "url": "https://github.com/uninhibite-scholar/loop-runtime/issues"
   }
 }
