@@ -3,6 +3,14 @@
 > **An open execution engine for AI agent loops.**
 > [Loop Engineering](https://github.com/cobusgreyling/loop-engineering) teaches you how to *design* loops that prompt your agents. `loop-runtime` actually **runs** them — with a budget circuit-breaker, maker/checker sub-agents, worktree isolation, and human gates as first-class runtime primitives.
 
+> 🧩 **Part of the Agent Control Plane** — three small, zero-dependency, framework-agnostic libraries for keeping a human in control across an agent's whole lifecycle. Each works standalone; together they cover **plan → run → intervene**.
+>
+> | Stage | Library | What it does |
+> | --- | --- | --- |
+> | **Before** a step runs | [precheck-guardian](https://github.com/uninhibited-scholar/precheck-guardian) | Preview the plan, see per-step risk, approve / reject / edit |
+> | **During** the run | [something-else](https://github.com/uninhibited-scholar/something-else) | Interject, pause, or guard a live loop without restarting |
+> | **The loop engine** ← *you are here* | **loop-runtime** | Budget circuit-breakers, maker/checker, worktree isolation, human gates |
+
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT">
   <img src="https://img.shields.io/badge/node-%3E%3D23.6-3ee8c5" alt="node">
