@@ -122,3 +122,43 @@ test('kill-switch halts subsequent ticks', async () => {
   const r = await engine.tick();
   assert.equal(r.decision, 'halted');
 });
+
+test('worktree is created on act and always discarded (even on reject)', async () => {
+  const events: string[] = [];
+  const fakeWorktree = {
+    isAvailable: async () => true,
+    create: async (label: string) => {
+      events.push(`create:${label}`);
+      return { dir: '/tmp/wt', branch: `loop/${label}-x` };
+    },
+    discard: async () => { events.push('discard'); },
+  };
+  const plan = buildPlan(pattern(), { level: 'L2' });
+  const engine = new LoopEngine(plan, {
+    backend: new MockBackend({ decisions: ['act'], verdicts: ['reject'] }),
+    state: new MemoryStateWriter(),
+    budget: new BudgetBreaker(plan.dailyTokenCap),
+    worktree: fakeWorktree,
+  }, '/tmp');
+  const r = await engine.tick();
+  assert.equal(r.verdict, 'reject');
+  assert.deepEqual(events, ['create:test-loop', 'discard']);
+});
+
+test('report tick never creates a worktree', async () => {
+  let created = false;
+  const fakeWorktree = {
+    isAvailable: async () => true,
+    create: async () => { created = true; return { dir: '/tmp/wt', branch: 'b' }; },
+    discard: async () => {},
+  };
+  const plan = buildPlan(pattern(), { level: 'L2' });
+  const engine = new LoopEngine(plan, {
+    backend: new MockBackend({ decisions: ['report'] }),
+    state: new MemoryStateWriter(),
+    budget: new BudgetBreaker(plan.dailyTokenCap),
+    worktree: fakeWorktree,
+  }, '/tmp');
+  await engine.tick();
+  assert.equal(created, false);
+});

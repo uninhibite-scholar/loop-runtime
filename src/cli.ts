@@ -8,8 +8,10 @@ import { BudgetBreaker } from './budget.ts';
 import { LoopEngine } from './engine.ts';
 import { buildPlan, loadRegistry, planFor } from './planner.ts';
 import { MockBackend } from './backends/mock.ts';
+import { ClaudeBackend } from './backends/claude.ts';
+import { GitWorktreeManager, NoopWorktreeManager } from './worktree.ts';
 import { FileStateWriter, MemoryStateWriter } from './state.ts';
-import type { AutonomyLevel } from './types.ts';
+import type { AgentBackend, AutonomyLevel } from './types.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REGISTRY = path.join(HERE, '..', 'registry.yaml');
@@ -22,6 +24,8 @@ interface Args {
   dryRun: boolean;
   json: boolean;
   ticks: number;
+  backend: 'mock' | 'claude';
+  worktree: boolean;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -32,6 +36,8 @@ function parseArgs(argv: string[]): Args {
     dryRun: false,
     json: false,
     ticks: 1,
+    backend: 'mock',
+    worktree: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -41,6 +47,8 @@ function parseArgs(argv: string[]): Args {
     else if (a === '--dry-run') out.dryRun = true;
     else if (a === '--json') out.json = true;
     else if (a === '--ticks') out.ticks = Number(argv[++i]);
+    else if (a === '--backend') out.backend = argv[++i] as Args['backend'];
+    else if (a === '--worktree') out.worktree = true;
     else out._.push(a);
   }
   return out;
@@ -58,13 +66,16 @@ Options:
   --registry <path>     Path to registry.yaml (default: bundled)
   --cwd <path>          Project root the loop operates on (default: cwd)
   --ticks <n>           Number of ticks to run (default: 1)
-  --dry-run             Use in-memory state, no files written (mock backend)
+  --backend mock|claude Execution backend (default: mock; claude shells to the CLI)
+  --worktree            Isolate act-phase in a throwaway git worktree
+  --dry-run             Use in-memory state, no files written (forces mock backend)
   --json                Machine-readable output
 
 Examples:
   npx loop-runtime list
   npx loop-runtime plan daily-triage --level L1
   npx loop-runtime run daily-triage --dry-run
+  npx loop-runtime run ci-sweeper --level L2 --backend claude --worktree
 `;
 
 async function cmdList(args: Args): Promise<void> {
@@ -104,12 +115,19 @@ async function cmdRun(args: Args): Promise<void> {
   if (!pattern) throw new Error(`run: unknown pattern "${id}"`);
   const plan = buildPlan(pattern, { level: args.level });
 
-  const backend = new MockBackend({ decisions: ['report', 'act'], verdicts: ['accept'] });
+  const backend: AgentBackend =
+    args.backend === 'claude' && !args.dryRun
+      ? new ClaudeBackend()
+      : new MockBackend({ decisions: ['report', 'act'], verdicts: ['accept'] });
   const state = args.dryRun
     ? new MemoryStateWriter()
     : new FileStateWriter(args.cwd, plan.stateFile);
   const budget = new BudgetBreaker(plan.dailyTokenCap);
-  const engine = new LoopEngine(plan, { backend, state, budget }, args.cwd);
+  const worktree =
+    args.worktree && !args.dryRun
+      ? new GitWorktreeManager(args.cwd)
+      : new NoopWorktreeManager(args.cwd);
+  const engine = new LoopEngine(plan, { backend, state, budget, worktree }, args.cwd);
 
   const results = [];
   for (let i = 0; i < args.ticks; i++) {

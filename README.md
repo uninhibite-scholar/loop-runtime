@@ -102,7 +102,8 @@ const result = await engine.tick();     // structured, loggable TickResult
 | `src/budget.ts` | token circuit-breaker, daily roll-over, kill-switch |
 | `src/gates.ts` | denylist/allowlist human-gate policy, max-attempt limits |
 | `src/state.ts` | durable spine — writes `STATE.md` + appends `loop-run-log.md` |
-| `src/backends/` | pluggable `AgentBackend` — `mock` today, Claude Code next |
+| `src/worktree.ts` | git worktree isolation — throwaway branch per act-attempt, discarded on reject/escalate |
+| `src/backends/` | pluggable `AgentBackend` — `mock` (deterministic) + `claude` (headless `claude` CLI) |
 | `src/yaml.ts` | dependency-free registry reader (keeps `npx` install-free) |
 
 The engine layer is **I/O-free**: it operates on plain types and delegates all side effects (LLM calls, git, fs) to injected collaborators. That's why the whole loop is testable end-to-end with the deterministic mock backend and **zero token spend**.
@@ -110,7 +111,8 @@ The engine layer is **I/O-free**: it operates on plain types and delegates all s
 ## Roadmap
 
 - [x] **Phase 1 — Engine MVP**: planner, scheduler-ready ticks, budget breaker, gates, mock backend, CLI
-- [ ] **Phase 2 — Isolation & visibility**: real git worktree isolation, Claude Code backend, local dashboard (cost burn-down, live loops, kill button)
+- [x] **Phase 2 — Isolation & real backend**: git worktree isolation, Claude Code backend (`--backend claude`), `--worktree` flag
+- [ ] **Phase 2b — Visibility**: local dashboard (cost burn-down, live loops, kill button)
 - [ ] **Phase 3 — Ecosystem**: Codex/Grok backends, Slack/Discord notifiers, MCP connectors, GitHub Action distribution
 
 See [DESIGN.md](DESIGN.md) for the full design.
