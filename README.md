@@ -10,6 +10,12 @@
   <img src="https://img.shields.io/badge/backend-Claude%20Code-7c5cff" alt="claude code">
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/uninhibited-scholar/loop-runtime/main/assets/demo.gif" alt="A real loop tick: triage → worktree → implementer → verifier → human gate → commit, with the budget circuit-breaker tracking spend" width="760">
+</p>
+
+<p align="center"><sub>One real tick (mock backend, dry-run) — rendered from the actual CLI output by <code>scripts/render_demo_gif.py</code>.</sub></p>
+
 ```bash
 # zero install, no API key — runs the engine end-to-end with a mock backend
 npx loop-runtime run daily-triage --level L2 --dry-run
